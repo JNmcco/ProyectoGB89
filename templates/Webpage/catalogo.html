@@ -1,0 +1,58 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Catálogo - GB89</title>
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+</head>
+<body>
+    <header class="hero compact-hero">
+        <nav class="nav-bar">
+            <div class="brand">GB89</div>
+            <ul class="nav-links">
+                <li><a href="{% url 'home' %}">Inicio</a></li>
+                <li><a href="{% url 'catalogo' %}">Catálogo</a></li>
+                {% if user.is_authenticated %}
+                    <li><a href="{% url 'carrito' %}">Carrito</a></li>
+                    <li><a href="{% url 'logout' %}">Salir</a></li>
+                {% else %}
+                    <li><a href="{% url 'login' %}">Ingresar</a></li>
+                    <li><a href="{% url 'registro' %}">Registrarse</a></li>
+                {% endif %}
+            </ul>
+        </nav>
+
+        <section class="hero-content catalog-hero">
+            <div>
+                <p class="eyebrow">Catálogo</p>
+                <h1>Explorá todos nuestros productos.</h1>
+                <p>Los artículos se cargan directamente desde la base de datos.</p>
+            </div>
+        </section>
+    </header>
+
+    <main class="section">
+        {% if productos %}
+            <div class="cards">
+                {% for producto in productos %}
+                    <article class="card product-card">
+                        <h3>{{ producto.nombre }}</h3>
+                        <p>{{ producto.descripcion }}</p>
+                        <p><strong>N° artículo:</strong> {{ producto.Nroarticulo }}</p>
+                        <p><strong>Precio:</strong> ${{ producto.precio }}</p>
+                        <p><a class="btn-primary" href="{% url 'producto_detalle' producto.id %}">Ver detalle</a></p>
+                    </article>
+                {% endfor %}
+            </div>
+        {% else %}
+            <p>No hay productos cargados todavía.</p>
+        {% endif %}
+    </main>
+
+    <footer class="footer">
+        <p>GB89 © 2026</p>
+    </footer>
+</body>
+</html>

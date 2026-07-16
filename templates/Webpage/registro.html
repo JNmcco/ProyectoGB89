@@ -1,0 +1,67 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Registro - ProyectoGB89{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-6">
+        <div class="card shadow-lg">
+            <div class="card-body p-5">
+                <h1 class="text-center mb-4">
+                    <i class="fas fa-user-plus"></i> Crear Cuenta
+                </h1>
+                
+                {% if form.non_field_errors %}
+                    <div class="alert alert-danger">
+                        {% for error in form.non_field_errors %}
+                            {{ error }}
+                        {% endfor %}
+                    </div>
+                {% endif %}
+                
+                <form method="post">
+                    {% csrf_token %}
+                    
+                    {% for field in form %}
+                        <div class="form-group">
+                            <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+                            {{ field }}
+                            {% if field.errors %}
+                                <div class="text-danger mt-2">
+                                    {{ field.errors }}
+                                </div>
+                            {% endif %}
+                            {% if field.help_text %}
+                                <small class="form-text text-muted">
+                                    {{ field.help_text|safe }}
+                                </small>
+                            {% endif %}
+                        </div>
+                    {% endfor %}
+                    
+                    <button type="submit" class="btn btn-success btn-block btn-lg">
+                        <i class="fas fa-user-check"></i> Registrarme
+                    </button>
+                </form>
+                
+                <hr>
+                
+                <p class="text-center text-muted">
+                    ¿Ya tienes cuenta?
+                    <a href="{% url 'cart:login' %}">
+                        <strong>Inicia sesión aquí</strong>
+                    </a>
+                </p>
+                
+                <p class="text-center">
+                    <a href="{% url 'cart:home' %}" class="btn-link">
+                        <i class="fas fa-home"></i> Volver al Inicio
+                    </a>
+                </p>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% endblock %}

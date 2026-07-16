@@ -1,0 +1,209 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}{{ producto.nombre }} - ProyectoGB89{% endblock %}
+
+{% block content %}
+<div class="row">
+    <!-- Galería de Imágenes -->
+    <div class="col-md-6">
+        <!-- Imagen Principal -->
+        <div class="mb-3">
+            {% if imagenes_activas %}
+                <img id="imagenPrincipal" src="{{ imagenes_activas.0.imagen.url }}" class="img-fluid" alt="{{ producto.nombre }}" style="max-height: 500px; object-fit: cover; width: 100%;">
+            {% elif producto.imagen %}
+                <img id="imagenPrincipal" src="{{ producto.imagen.url }}" class="img-fluid" alt="{{ producto.nombre }}" style="max-height: 500px; object-fit: cover; width: 100%;">
+            {% else %}
+                <div class="bg-light d-flex align-items-center justify-content-center" style="height: 500px;">
+                    <i class="fas fa-image fa-10x text-muted"></i>
+                </div>
+            {% endif %}
+        </div>
+        
+        <!-- Galería de Miniaturas -->
+        {% if imagenes_activas %}
+            <div class="row g-2">
+                {% for imagen in imagenes_activas %}
+                    <div class="col-3">
+                        <img src="{{ imagen.imagen.url }}" class="img-thumbnail cursor-pointer" 
+                             style="cursor: pointer; height: 80px; object-fit: cover;" 
+                             alt="{{ imagen.descripcion }}" 
+                             onclick="cambiarImagen('{{ imagen.imagen.url }}', '{{ imagen.descripcion }}')">
+                        {% if imagen.descripcion %}
+                            <small class="text-muted d-block text-center mt-1">{{ imagen.descripcion }}</small>
+                        {% endif %}
+                    </div>
+                {% endfor %}
+            </div>
+        {% endif %}
+    </div>
+    
+    <!-- Información del Producto -->
+    <div class="col-md-6">
+        <div class="card shadow-sm">
+            <div class="card-body">
+                <!-- Nombre y Categoría -->
+                <h1 class="mb-2">{{ producto.nombre }}</h1>
+                <p class="text-muted mb-3">
+                    <strong>Categoría:</strong> {{ producto.get_categoria_display }}
+                    <br>
+                    <strong>Código:</strong> {{ producto.Nroarticulo }}
+                </p>
+                
+                <!-- Descripción -->
+                <div class="mb-4">
+                    <h5>Descripción</h5>
+                    <p>{{ producto.descripcion }}</p>
+                </div>
+                
+                <!-- Precio y Stock -->
+                <div class="alert alert-info mb-4">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <h3 class="mb-0">Precio: <strong class="text-success">${{ producto.precio }}</strong></h3>
+                        <span class="badge badge-lg" 
+                              style="background-color: {% if producto.stock_total > 10 %}#28a745{% elif producto.stock_total > 0 %}#ffc107{% else %}#dc3545{% endif %};">
+                            Stock: {{ producto.stock_total }}
+                        </span>
+                    </div>
+                </div>
+                
+                <!-- Colores Disponibles -->
+                {% if colores %}
+                    <div class="mb-4">
+                        <h5>Colores Disponibles</h5>
+                        <div class="d-flex gap-2">
+                            {% for color in colores %}
+                                <span class="badge badge-secondary" style="padding: 8px 12px;">
+                                    {{ color }}
+                                </span>
+                            {% endfor %}
+                        </div>
+                    </div>
+                {% endif %}
+                
+                <!-- Formulario de Carrito -->
+                {% if producto.stock_total > 0 %}
+                    <form method="post" action="{% url 'cart:agregar-carrito' producto_id=producto.id %}">
+                        {% csrf_token %}
+                        
+                        <div class="card mb-4">
+                            <div class="card-header bg-light">
+                                <h5 class="mb-0">Agregar al Carrito</h5>
+                            </div>
+                            <div class="card-body">
+                                <!-- Talle -->
+                                <div class="form-group">
+                                    <label>
+                                        <strong>{{ form.talle.label }}</strong>
+                                    </label>
+                                    {{ form.talle }}
+                                    {% if form.talle.errors %}
+                                        <div class="text-danger mt-2">{{ form.talle.errors }}</div>
+                                    {% endif %}
+                                </div>
+                                
+                                <!-- Cantidad -->
+                                <div class="form-group">
+                                    <label>
+                                        <strong>{{ form.cantidad.label }}</strong>
+                                    </label>
+                                    {{ form.cantidad }}
+                                    {% if form.cantidad.errors %}
+                                        <div class="text-danger mt-2">{{ form.cantidad.errors }}</div>
+                                    {% endif %}
+                                </div>
+                                
+                                <!-- Color (opcional) -->
+                                {% if form.color %}
+                                    <div class="form-group">
+                                        <label>{{ form.color.label }}</label>
+                                        {{ form.color }}
+                                    </div>
+                                {% endif %}
+                            </div>
+                        </div>
+                        
+                        <!-- Botón Agregar -->
+                        <button type="submit" class="btn btn-success btn-lg btn-block">
+                            <i class="fas fa-cart-plus"></i> Agregar al Carrito
+                        </button>
+                    </form>
+                    
+                    <!-- Botón Continuar Comprando -->
+                    <a href="{% url 'shop:producto-list' %}" class="btn btn-outline-primary btn-lg btn-block mt-2">
+                        <i class="fas fa-arrow-left"></i> Continuar Comprando
+                    </a>
+                {% else %}
+                    <div class="alert alert-danger">
+                        <i class="fas fa-exclamation-triangle"></i> Este producto está agotado.
+                    </div>
+                    <a href="{% url 'shop:producto-list' %}" class="btn btn-primary btn-lg btn-block">
+                        <i class="fas fa-arrow-left"></i> Volver al Catálogo
+                    </a>
+                {% endif %}
+            </div>
+        </div>
+        
+        <!-- Información de Stock por Talle -->
+        {% if talles %}
+            <div class="card mt-4 shadow-sm">
+                <div class="card-header bg-light">
+                    <h5 class="mb-0">Stock por Talle</h5>
+                </div>
+                <div class="card-body">
+                    <div class="table-responsive">
+                        <table class="table table-sm">
+                            <thead>
+                                <tr>
+                                    <th>Talle</th>
+                                    <th>Stock</th>
+                                    <th>Disponible</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for talle in talles %}
+                                    <tr>
+                                        <td><strong>{{ talle.talle }}</strong></td>
+                                        <td>{{ talle.stock }} unidades</td>
+                                        <td>
+                                            {% if talle.stock > 0 %}
+                                                <span class="badge badge-success">Disponible</span>
+                                            {% else %}
+                                                <span class="badge badge-danger">Agotado</span>
+                                            {% endif %}
+                                        </td>
+                                    </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        {% endif %}
+    </div>
+</div>
+
+<!-- Breadcrumb Navigation -->
+<nav class="mt-5" aria-label="breadcrumb">
+    <ol class="breadcrumb">
+        <li class="breadcrumb-item"><a href="{% url 'cart:home' %}">Inicio</a></li>
+        <li class="breadcrumb-item"><a href="{% url 'shop:producto-list' %}">Catálogo</a></li>
+        <li class="breadcrumb-item active">{{ producto.nombre }}</li>
+    </ol>
+</nav>
+
+<script>
+    function cambiarImagen(urlImagen, descripcion) {
+        const img = document.getElementById('imagenPrincipal');
+        img.style.opacity = '0.5';
+        img.src = urlImagen;
+        setTimeout(() => {
+            img.style.opacity = '1';
+        }, 200);
+    }
+    
+    // Agregar transición suave a las imágenes
+    document.getElementById('imagenPrincipal').style.transition = 'opacity 0.3s ease-in-out';
+</script>
+
+{% endblock %}

@@ -1,0 +1,201 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Catálogo - ProyectoGB89{% endblock %}
+
+{% block content %}
+<div class="row">
+    <!-- Filtros (Sidebar) -->
+    <div class="col-md-3">
+        <div class="card shadow-sm">
+            <div class="card-header bg-primary text-white">
+                <h5 class="mb-0"><i class="fas fa-filter"></i> Filtros</h5>
+            </div>
+            
+            <div class="card-body">
+                <form method="get" id="filterForm">
+                    <!-- Búsqueda -->
+                    <div class="form-group">
+                        <label>Búsqueda</label>
+                        <input type="text" name="nombre" class="form-control" 
+                               value="{{ form.nombre.value|default:'' }}" 
+                               placeholder="Buscar producto...">
+                    </div>
+                    
+                    <!-- Categoría -->
+                    <div class="form-group">
+                        <label>Categoría</label>
+                        {{ form.categoria }}
+                    </div>
+                    
+                    <!-- Precio Mínimo -->
+                    <div class="form-group">
+                        <label>Precio Mínimo</label>
+                        {{ form.precio_min }}
+                    </div>
+                    
+                    <!-- Precio Máximo -->
+                    <div class="form-group">
+                        <label>Precio Máximo</label>
+                        {{ form.precio_max }}
+                    </div>
+                    
+                    <!-- Ordenar -->
+                    <div class="form-group">
+                        <label>Ordenar Por</label>
+                        {{ form.ordering }}
+                    </div>
+                    
+                    <!-- Solo Activos -->
+                    <div class="form-check">
+                        {{ form.activo }}
+                        <label class="form-check-label">
+                            Solo productos disponibles
+                        </label>
+                    </div>
+                    
+                    <!-- Botones -->
+                    <div class="mt-4">
+                        <button type="submit" class="btn btn-primary btn-block">
+                            <i class="fas fa-search"></i> Filtrar
+                        </button>
+                        <a href="{% url 'shop:producto-list' %}" class="btn btn-outline-secondary btn-block mt-2">
+                            <i class="fas fa-redo"></i> Limpiar
+                        </a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Productos -->
+    <div class="col-md-9">
+        <!-- Header -->
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h1>
+                <i class="fas fa-shopping-bag"></i> Catálogo
+            </h1>
+            <span class="badge badge-primary badge-lg">{{ total_productos }} productos</span>
+        </div>
+        
+        <!-- Grid de Productos -->
+        {% if page_obj.object_list %}
+            <div class="row">
+                {% for producto in page_obj.object_list %}
+                    <div class="col-md-6 col-lg-4 mb-4">
+                        <div class="card h-100 shadow-sm hover-card">
+                            <!-- Imagen - Prioriza galería, fallback a imagen principal -->
+                            {% if producto.imagenes.all %}
+                                {% with imagen_principal=producto.imagenes.all|first %}
+                                    <img src="{{ imagen_principal.imagen.url }}" class="card-img-top" 
+                                         alt="{{ producto.nombre }}" style="height: 250px; object-fit: cover;">
+                                {% endwith %}
+                            {% elif producto.imagen %}
+                                <img src="{{ producto.imagen.url }}" class="card-img-top" 
+                                     alt="{{ producto.nombre }}" style="height: 250px; object-fit: cover;">
+                            {% else %}
+                                <div class="card-img-top bg-light d-flex align-items-center justify-content-center" 
+                                     style="height: 250px;">
+                                    <i class="fas fa-image fa-3x text-muted"></i>
+                                </div>
+                            {% endif %}
+                            
+                            <!-- Badge de Disponibilidad -->
+                            {% if producto.stock_total > 0 %}
+                                <span class="badge badge-success position-absolute" style="top: 10px; right: 10px;">
+                                    Stock Disponible
+                                </span>
+                            {% else %}
+                                <span class="badge badge-danger position-absolute" style="top: 10px; right: 10px;">
+                                    Agotado
+                                </span>
+                            {% endif %}
+                            
+                            <!-- Contenido -->
+                            <div class="card-body d-flex flex-column">
+                                <h6 class="card-title">{{ producto.nombre }}</h6>
+                                <p class="card-text text-muted flex-grow-1">
+                                    {{ producto.descripcion|truncatewords:15 }}
+                                </p>
+                                
+                                <!-- Categoría y Precio -->
+                                <div class="d-flex justify-content-between align-items-center mb-3">
+                                    <span class="badge badge-info">{{ producto.get_categoria_display }}</span>
+                                    <span class="h6 mb-0 text-success">${{ producto.precio }}</span>
+                                </div>
+                                
+                                <!-- Stock -->
+                                <small class="text-muted">
+                                    <i class="fas fa-box"></i> Stock: {{ producto.stock_total }} unidades
+                                </small>
+                            </div>
+                            
+                            <!-- Footer con Botón -->
+                            <div class="card-footer bg-white">
+                                <a href="{% url 'shop:producto-detail' pk=producto.id %}" 
+                                   class="btn btn-outline-primary btn-sm btn-block">
+                                    <i class="fas fa-eye"></i> Ver Detalles
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                {% endfor %}
+            </div>
+            
+            <!-- Paginación -->
+            {% if is_paginated %}
+                <nav class="mt-4">
+                    <ul class="pagination justify-content-center">
+                        {% if page_obj.has_previous %}
+                            <li class="page-item">
+                                <a class="page-link" href="?page=1">Primera</a>
+                            </li>
+                            <li class="page-item">
+                                <a class="page-link" href="?page={{ page_obj.previous_page_number }}">Anterior</a>
+                            </li>
+                        {% endif %}
+                        
+                        {% for num in page_obj.paginator.page_range %}
+                            {% if page_obj.number == num %}
+                                <li class="page-item active">
+                                    <span class="page-link">{{ num }}</span>
+                                </li>
+                            {% else %}
+                                <li class="page-item">
+                                    <a class="page-link" href="?page={{ num }}">{{ num }}</a>
+                                </li>
+                            {% endif %}
+                        {% endfor %}
+                        
+                        {% if page_obj.has_next %}
+                            <li class="page-item">
+                                <a class="page-link" href="?page={{ page_obj.next_page_number }}">Siguiente</a>
+                            </li>
+                            <li class="page-item">
+                                <a class="page-link" href="?page={{ page_obj.paginator.num_pages }}">Última</a>
+                            </li>
+                        {% endif %}
+                    </ul>
+                </nav>
+            {% endif %}
+        {% else %}
+            <div class="alert alert-info mt-4">
+                <i class="fas fa-search"></i> No se encontraron productos con los criterios especificados.
+            </div>
+        {% endif %}
+    </div>
+</div>
+
+<style>
+    .hover-card {
+        transition: transform 0.3s ease-in-out;
+    }
+    .hover-card:hover {
+        transform: translateY(-10px);
+    }
+    .position-absolute {
+        position: absolute;
+    }
+</style>
+
+{% endblock %}

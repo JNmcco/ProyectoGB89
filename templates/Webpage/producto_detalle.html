@@ -1,0 +1,67 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ producto.nombre }} - GB89</title>
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+</head>
+<body>
+    <header class="hero compact-hero">
+        <nav class="nav-bar">
+            <div class="brand">GB89</div>
+            <ul class="nav-links">
+                <li><a href="{% url 'home' %}">Inicio</a></li>
+                <li><a href="{% url 'catalogo' %}">Catálogo</a></li>
+                {% if user.is_authenticated %}
+                    <li><a href="{% url 'carrito' %}">Carrito</a></li>
+                    <li><a href="{% url 'logout' %}">Salir</a></li>
+                {% else %}
+                    <li><a href="{% url 'login' %}">Ingresar</a></li>
+                    <li><a href="{% url 'registro' %}">Registrarse</a></li>
+                {% endif %}
+            </ul>
+        </nav>
+
+        <section class="hero-content catalog-hero">
+            <div>
+                <p class="eyebrow">Detalle de producto</p>
+                <h1>{{ producto.nombre }}</h1>
+                <p>{{ producto.descripcion }}</p>
+            </div>
+        </section>
+    </header>
+
+    <main class="section producto-detalle">
+        <article class="card detalle-card">
+            <h2>{{ producto.nombre }}</h2>
+            <p><strong>N° artículo:</strong> {{ producto.Nroarticulo }}</p>
+            <p><strong>Precio:</strong> ${{ producto.precio }}</p>
+
+            <form method="post" action="{% url 'agregar_al_carrito' producto.id %}" class="selector-form">
+                {% csrf_token %}
+                <label for="color">Color</label>
+                <select id="color" name="color">
+                    {% for color in colores %}
+                        <option value="{{ color }}">{{ color }}</option>
+                    {% endfor %}
+                </select>
+
+                <label for="talle">Talle</label>
+                <select id="talle" name="talle">
+                    {% for talle in talles %}
+                        <option value="{{ talle.talle }}">{{ talle.talle }} (stock: {{ talle.stock }})</option>
+                    {% endfor %}
+                </select>
+
+                <button type="submit" class="btn-primary">Comprar</button>
+            </form>
+        </article>
+    </main>
+
+    <footer class="footer">
+        <p>GB89 © 2026</p>
+    </footer>
+</body>
+</html>
